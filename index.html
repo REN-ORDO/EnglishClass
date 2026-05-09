@@ -6,593 +6,860 @@
 <title>48 Hours in Puerto Colombia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,400;1,9..144,600;1,9..144,800;1,9..144,900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --turquoise:#14b8a6;
-    --turquoise-deep:#0e7490;
-    --coral:#f97316;
-    --coral-soft:#fb923c;
-    --sand:#fef3c7;
-    --sand-deep:#fde68a;
-    --ink:#0c2a32;
-    --paper:#fffbf2;
-    --sunset-1:#fbbf24;
-    --sunset-2:#f97316;
-    --sunset-3:#db2777;
-    --sunset-4:#7c3aed;
+    --turq:#14b8a6; --turq-dk:#0e7490; --coral:#f97316; --coral-dk:#c2410c;
+    --sand:#fef3c7; --cream:#fff8ea; --ink:#0c1f2c; --ink-soft:#1f3a4a;
+    --rose:#fb7185; --sun:#fbbf24; --plum:#7c2d6b;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--ink);font-family:'Inter',system-ui,sans-serif}
-  body{position:relative}
+  html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{font-size:clamp(14px,1.4vw,17px);line-height:1.55}
 
-  .deck{position:fixed;inset:0;overflow:hidden}
-
+  .stage{position:fixed;inset:0}
   .slide{
-    position:absolute;inset:0;
-    display:flex;align-items:center;justify-content:center;
-    opacity:0;visibility:hidden;
-    transform:translateY(24px) scale(.98);
-    transition:opacity .6s ease,transform .8s cubic-bezier(.22,1,.36,1),visibility 0s linear .6s;
-    padding:clamp(24px,5vw,80px);
+    position:absolute;inset:0;display:grid;
+    opacity:0;transform:translateY(20px) scale(.99);
+    transition:opacity .55s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+    pointer-events:none;visibility:hidden;
+    overflow:hidden;
   }
-  .slide.active{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition-delay:0s}
-  .slide.exit{transform:translateY(-24px) scale(.98)}
+  .slide.active{opacity:1;transform:none;pointer-events:auto;visibility:visible;z-index:2}
+  .slide.prev{transform:translateY(-20px) scale(.99)}
 
-  .stage{
-    position:relative;width:100%;height:100%;
-    display:grid;align-items:center;
+  .slide.active .stagger > *{
+    animation:rise .8s cubic-bezier(.2,.8,.2,1) both;
   }
+  .slide.active .stagger > *:nth-child(1){animation-delay:.05s}
+  .slide.active .stagger > *:nth-child(2){animation-delay:.18s}
+  .slide.active .stagger > *:nth-child(3){animation-delay:.30s}
+  .slide.active .stagger > *:nth-child(4){animation-delay:.42s}
+  .slide.active .stagger > *:nth-child(5){animation-delay:.54s}
+  .slide.active .stagger > *:nth-child(6){animation-delay:.66s}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 
-  /* slide 1 - cover */
-  .s1{background:radial-gradient(circle at 30% 20%,#fef3c7 0%,#fcd34d 30%,#f59e0b 65%,#dc2626 100%)}
-  .s1 .stage{grid-template-columns:1.2fr .8fr;gap:48px}
-  .s1 .copy{padding:24px}
-  .s1 .eyebrow{font-family:'Inter';font-size:clamp(11px,1.2vw,14px);letter-spacing:.4em;text-transform:uppercase;color:var(--ink);opacity:.6;margin-bottom:24px}
-  .s1 h1{font-family:'Fraunces';font-weight:400;font-style:italic;font-size:clamp(48px,9vw,160px);line-height:.92;color:var(--ink);letter-spacing:-.03em}
-  .s1 h1 b{font-style:normal;font-weight:900;display:block;color:#7c2d12}
-  .s1 .lead{margin-top:32px;font-size:clamp(16px,1.6vw,22px);max-width:520px;color:#451a03;line-height:1.5}
-  .s1 .meta{margin-top:48px;display:flex;gap:32px;flex-wrap:wrap}
-  .s1 .meta div{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#7c2d12}
-  .s1 .meta b{display:block;font-family:'Fraunces';font-style:italic;font-weight:600;font-size:28px;color:var(--ink);text-transform:none;letter-spacing:0;margin-top:6px}
+  .hud{position:fixed;inset:0;pointer-events:none;z-index:50;color:var(--ink)}
+  .hud .bar{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,2.4vw,28px) clamp(18px,3vw,40px);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+  .hud .bar.top{top:0}
+  .hud .bar.bot{bottom:0;align-items:flex-end}
+  .hud .brand{display:flex;align-items:center;gap:10px}
+  .hud .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(249,115,22,.18)}
+  .hud .counter{font-variant-numeric:tabular-nums;font-weight:600}
+  .hud .counter .total{opacity:.4}
+  .hud .nav{display:flex;gap:8px;pointer-events:auto}
+  .hud .nav button{appearance:none;border:1px solid currentColor;background:transparent;color:inherit;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:.2s;font:inherit}
+  .hud .nav button:hover{background:currentColor}
+  .hud .nav button:hover svg{stroke:var(--cream)}
+  .hud .nav button svg{width:14px;height:14px;stroke:currentColor}
+  .hud .dots{display:flex;gap:8px;pointer-events:auto;align-items:center}
+  .hud .dots button{appearance:none;border:0;background:currentColor;opacity:.25;width:24px;height:3px;border-radius:2px;cursor:pointer;transition:.3s;padding:0}
+  .hud .dots button.on{opacity:1;width:36px}
+  .hud .dots button:hover{opacity:.7}
 
-  .sun-art{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-  .sun-art .sun{width:min(70%,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#fde047 40%,#f59e0b 75%,#b45309);box-shadow:0 0 80px rgba(251,191,36,.7),0 0 160px rgba(249,115,22,.5);animation:sunPulse 4s ease-in-out infinite}
-  .sun-art .palm{position:absolute;bottom:-10%;left:-10%;width:55%;animation:palmSway 6s ease-in-out infinite;transform-origin:bottom center}
-  .sun-art .palm-2{left:auto;right:-15%;bottom:-15%;width:50%;animation-duration:7s;animation-delay:-2s;transform:scaleX(-1)}
-  @keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-  @keyframes palmSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
-  .s1 .palm-2{animation-name:palmSway2}
-  @keyframes palmSway2{0%,100%{transform:scaleX(-1) rotate(-2deg)}50%{transform:scaleX(-1) rotate(2deg)}}
+  body.theme-dark .hud{color:var(--cream)}
+  body.theme-light .hud{color:var(--ink)}
 
-  /* slide 2 - pier */
-  .s2{background:linear-gradient(180deg,#7dd3fc 0%,#0ea5e9 50%,#0e7490 100%)}
-  .s2 .stage{grid-template-rows:1fr auto}
-  .s2 .frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-  .s2 .pier-svg{width:100%;height:100%;max-height:80vh}
-  .s2 .copy{position:relative;z-index:2;padding:0 clamp(24px,5vw,80px) clamp(24px,5vw,60px);align-self:end}
-  .s2 .num{font-family:'Fraunces';font-style:italic;font-weight:300;font-size:clamp(60px,12vw,180px);line-height:1;color:rgba(255,255,255,.85)}
-  .s2 h2{font-family:'Fraunces';font-weight:600;font-size:clamp(36px,6vw,84px);color:#fff;line-height:1;letter-spacing:-.02em;margin-top:-.2em}
-  .s2 .quote{margin-top:24px;font-size:clamp(16px,1.6vw,22px);color:#e0f2fe;max-width:640px;line-height:1.5}
-  .s2 .tag{margin-top:24px;display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:10px 18px;border-radius:999px;color:#fff;font-size:13px;letter-spacing:.2em;text-transform:uppercase;border:1px solid rgba(255,255,255,.3)}
-  .s2 .flash{position:absolute;width:8px;height:8px;background:#fff;border-radius:50%;box-shadow:0 0 40px 10px #fff;animation:flash 3.5s infinite}
-  .s2 .flash.f1{top:30%;left:25%;animation-delay:0s}
-  .s2 .flash.f2{top:42%;left:60%;animation-delay:1.2s}
-  .s2 .flash.f3{top:25%;left:75%;animation-delay:2.4s}
-  @keyframes flash{0%,90%,100%{opacity:0;transform:scale(.5)}5%{opacity:1;transform:scale(1)}}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--coral);font-weight:500}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid currentColor;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
 
-  /* slide 3 - breakfast */
-  .s3{background:#fef3c7}
-  .s3 .stage{grid-template-columns:1fr 1fr;gap:60px}
-  .s3 .left{padding:24px}
-  .s3 .num{display:inline-block;font-family:'Fraunces';font-style:italic;font-weight:400;font-size:clamp(80px,14vw,200px);line-height:.9;background:linear-gradient(180deg,var(--coral),#dc2626);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-  .s3 h2{font-family:'Fraunces';font-weight:700;font-size:clamp(36px,5.5vw,72px);line-height:1;letter-spacing:-.02em;color:var(--ink);margin-top:-.1em}
-  .s3 h2 i{font-style:italic;font-weight:400;color:var(--coral)}
-  .s3 .quote{margin-top:24px;font-size:clamp(16px,1.6vw,22px);max-width:520px;line-height:1.55;color:#451a03}
-  .s3 .tags{margin-top:32px;display:flex;flex-wrap:wrap;gap:10px}
-  .s3 .tag{padding:8px 16px;border:1px solid rgba(0,0,0,.18);border-radius:999px;font-size:13px;letter-spacing:.05em}
-  .s3 .right{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
-  .plate{width:min(80%,460px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 55%,#f3e8d2 60%,#fff 65%);box-shadow:0 30px 60px -20px rgba(0,0,0,.25),inset 0 0 0 8px rgba(0,0,0,.05);position:relative;animation:plateBob 5s ease-in-out infinite}
-  @keyframes plateBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  .plate::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fbbf24,#f59e0b 50%,#b45309);box-shadow:inset -10px -20px 30px rgba(0,0,0,.15)}
-  .steam{position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:80px;height:200px;display:flex;justify-content:space-around}
-  .steam span{width:8px;background:rgba(255,255,255,.7);border-radius:8px;animation:steam 3s ease-in-out infinite}
-  .steam span:nth-child(1){height:60%;animation-delay:0s}
-  .steam span:nth-child(2){height:80%;animation-delay:.6s}
-  .steam span:nth-child(3){height:50%;animation-delay:1.2s}
-  @keyframes steam{0%{opacity:0;transform:translateY(20px) scaleY(.6)}50%{opacity:.9}100%{opacity:0;transform:translateY(-30px) scaleY(1.2)}}
+  .s1{background:radial-gradient(ellipse at 70% 30%,#fde68a 0%,#fef3c7 30%,#fed7aa 60%,#fdba74 100%)}
+  .s1 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-rows:auto 1fr auto;gap:clamp(20px,3vw,40px)}
+  .s1 .meta{display:flex;justify-content:space-between;align-items:flex-start;gap:30px}
+  .s1 .meta .left{display:flex;flex-direction:column;gap:8px}
+  .s1 .meta .right{text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;line-height:1.7;color:var(--ink-soft)}
+  .s1 h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(56px,11vw,180px);line-height:.85;letter-spacing:-.04em;color:var(--ink)}
+  .s1 h1 em{font-style:italic;color:var(--coral-dk);font-weight:900}
+  .s1 h1 .small{display:block;font-size:.42em;font-weight:400;font-style:italic;letter-spacing:-.01em;margin-top:.2em;color:var(--ink-soft)}
+  .s1 .footline{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+  .s1 .footline p{max-width:48ch;font-size:clamp(15px,1.4vw,18px);color:var(--ink-soft)}
+  .s1 .footline .stamp{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:clamp(20px,2.4vw,32px);color:var(--ink)}
+  .s1 .sun{position:absolute;top:14%;right:7%;width:clamp(180px,22vw,340px);height:clamp(180px,22vw,340px);pointer-events:none;animation:sunPulse 6s ease-in-out infinite}
+  .s1 .palm{position:absolute;bottom:0;left:-3%;width:clamp(220px,32vw,460px);transform-origin:bottom center;animation:palmSway 7s ease-in-out infinite}
+  .s1 .palm2{position:absolute;bottom:-10%;right:-6%;width:clamp(200px,28vw,400px);transform-origin:bottom center;animation:palmSway 9s ease-in-out infinite reverse;opacity:.85}
+  @keyframes sunPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.05) rotate(20deg)}}
+  @keyframes palmSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2deg)}}
 
-  /* slide 4 - beach */
-  .s4{background:linear-gradient(180deg,#fef3c7 0%,#fef3c7 55%,#5eead4 55%,#0e7490 100%)}
-  .s4 .stage{grid-template-rows:1fr auto;align-items:end}
-  .s4 .copy{padding:clamp(40px,5vw,80px);max-width:880px}
-  .s4 .num{font-family:'Fraunces';font-style:italic;font-weight:300;font-size:clamp(60px,10vw,140px);line-height:1;color:rgba(0,0,0,.55)}
-  .s4 h2{font-family:'Fraunces';font-weight:800;font-size:clamp(40px,8vw,120px);line-height:.92;letter-spacing:-.03em;color:var(--ink);margin-top:-.15em}
-  .s4 h2 em{font-style:italic;font-weight:400;color:var(--turquoise-deep)}
-  .s4 .quote{margin-top:24px;font-size:clamp(16px,1.6vw,22px);max-width:640px;line-height:1.55;color:#0c2a32}
-  .s4 .waves{position:absolute;bottom:0;left:0;width:100%;height:50%;pointer-events:none}
-  .wave{position:absolute;bottom:0;left:-50%;width:200%;height:100%}
-  .wave svg{width:100%;height:100%}
-  .wave-1{animation:waveMove 12s linear infinite;opacity:.7}
-  .wave-2{animation:waveMove 18s linear infinite reverse;opacity:.5;bottom:-10%}
-  .wave-3{animation:waveMove 24s linear infinite;opacity:.3;bottom:-20%}
-  @keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(25%)}}
+  .s2{background:linear-gradient(180deg,#fef3c7 0%,#fed7aa 40%,#67e8f9 60%,#0e7490 100%)}
+  .s2 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .s2 .col-text{display:flex;flex-direction:column;gap:24px;z-index:3}
+  .s2 .col-text .num{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(80px,12vw,180px);color:var(--coral);line-height:.85;letter-spacing:-.04em}
+  .s2 .col-text h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(40px,6vw,84px);line-height:.95;letter-spacing:-.02em;color:var(--ink)}
+  .s2 .col-text h2 em{font-style:italic;color:var(--coral-dk)}
+  .s2 .col-text p{max-width:42ch;font-size:clamp(15px,1.5vw,19px);color:var(--ink-soft)}
+  .s2 .col-text .tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .s2 .col-art{position:relative;height:100%;display:grid;place-items:center}
+  .s2 .col-art svg{width:100%;max-width:560px;filter:drop-shadow(0 30px 50px rgba(12,31,44,.2))}
+  .s2 .flash{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 0 30px 6px #fff;animation:flash 4s ease-in-out infinite;z-index:4}
+  .s2 .flash.f1{top:30%;right:34%;animation-delay:0s}
+  .s2 .flash.f2{top:42%;right:18%;animation-delay:1.3s}
+  .s2 .flash.f3{top:18%;right:50%;animation-delay:2.6s}
+  @keyframes flash{0%,80%,100%{opacity:0;transform:scale(.4)}5%,15%{opacity:1;transform:scale(1.2)}}
 
-  /* slide 5 - main plaza */
-  .s5{background:linear-gradient(180deg,#1e1b4b 0%,#312e81 40%,#7c3aed 100%)}
-  .s5 .stage{grid-template-columns:1fr;align-items:end}
-  .s5 .copy{padding:clamp(40px,5vw,80px);position:relative;z-index:2}
-  .s5 .num{font-family:'Fraunces';font-style:italic;font-weight:300;font-size:clamp(60px,10vw,140px);line-height:1;color:#fbbf24}
-  .s5 h2{font-family:'Fraunces';font-weight:700;font-size:clamp(40px,7vw,100px);line-height:1;letter-spacing:-.02em;color:#fef3c7;margin-top:-.15em}
-  .s5 h2 i{font-style:italic;color:#fb923c}
-  .s5 .quote{margin-top:24px;font-size:clamp(16px,1.6vw,22px);max-width:640px;line-height:1.55;color:#e9d5ff}
-  .star{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;box-shadow:0 0 6px #fff;animation:twinkle 3s ease-in-out infinite}
-  .lights{position:absolute;top:0;left:0;width:100%;height:60%;pointer-events:none}
-  @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
-  .lantern{position:absolute;width:18px;height:24px;background:radial-gradient(ellipse,#fde047 30%,#f97316 100%);border-radius:50%;box-shadow:0 0 30px #fbbf24,0 0 60px rgba(251,191,36,.4);animation:lanternBob 4s ease-in-out infinite}
+  .s3{background:linear-gradient(160deg,#fff8ea 0%,#fde68a 50%,#fbbf24 100%)}
+  .s3 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
+  .s3 .col-text{display:flex;flex-direction:column;gap:22px;z-index:3}
+  .s3 .num{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(80px,12vw,180px);color:var(--turq-dk);line-height:.85;letter-spacing:-.04em}
+  .s3 h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(40px,6vw,84px);line-height:.95;letter-spacing:-.02em;color:var(--ink)}
+  .s3 h2 em{font-style:italic;color:var(--turq-dk)}
+  .s3 p{max-width:44ch;font-size:clamp(15px,1.5vw,19px);color:var(--ink-soft)}
+  .s3 .menu{display:grid;grid-template-columns:repeat(3,auto);gap:20px;margin-top:14px;font-family:'Fraunces',serif;font-style:italic;font-size:clamp(16px,1.6vw,22px);color:var(--ink)}
+  .s3 .menu div{display:flex;align-items:center;gap:8px}
+  .s3 .menu .em{font-size:1.6em;font-style:normal}
+  .s3 .col-art{position:relative;height:100%;display:grid;place-items:center}
+  .s3 .col-art svg{width:100%;max-width:520px;filter:drop-shadow(0 30px 50px rgba(12,31,44,.2))}
+  .s3 .steam{position:absolute;width:6px;height:60px;background:linear-gradient(to top,rgba(255,255,255,.7),transparent);border-radius:4px;animation:steam 3s ease-in-out infinite;filter:blur(2px);z-index:4}
+  .s3 .steam.s-1{top:32%;right:38%;animation-delay:0s}
+  .s3 .steam.s-2{top:30%;right:42%;animation-delay:.8s}
+  .s3 .steam.s-3{top:30%;right:34%;animation-delay:1.6s}
+  @keyframes steam{0%{opacity:0;transform:translateY(0) scaleY(.8)}30%{opacity:.8}100%{opacity:0;transform:translateY(-40px) scaleY(1.4)}}
 
-  /* slide 6 - cerro de cupino */
-  .s6{background:linear-gradient(180deg,#dbeafe 0%,#a7f3d0 40%,#86efac 70%,#4d7c0f 100%)}
-  .s6 .stage{grid-template-rows:auto 1fr;gap:0}
-  .s6 .copy{padding:clamp(40px,5vw,80px) clamp(24px,5vw,80px) 0;z-index:2;position:relative}
-  .s6 .num{font-family:'Fraunces';font-style:italic;font-weight:300;font-size:clamp(60px,10vw,140px);line-height:1;color:rgba(15,23,42,.6)}
-  .s6 h2{font-family:'Fraunces';font-weight:700;font-size:clamp(36px,6vw,84px);line-height:1;letter-spacing:-.02em;color:#0f172a;margin-top:-.15em}
-  .s6 h2 b{color:#15803d}
-  .s6 .quote{margin-top:20px;font-size:clamp(16px,1.5vw,20px);max-width:560px;line-height:1.55;color:#1e293b}
-  .s6 .scene{position:absolute;inset:0;pointer-events:none}
+  .s4{background:linear-gradient(180deg,#67e8f9 0%,#14b8a6 50%,#0e7490 100%);color:var(--cream)}
+  .s4 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-rows:1fr auto;gap:30px;z-index:3}
+  .s4 .top{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+  .s4 .num{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(80px,12vw,180px);color:var(--sun);line-height:.85;letter-spacing:-.04em}
+  .s4 h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(48px,7vw,110px);line-height:.9;letter-spacing:-.03em;color:var(--cream)}
+  .s4 h2 em{font-style:italic;color:var(--sun)}
+  .s4 p{max-width:38ch;font-size:clamp(15px,1.5vw,19px);color:rgba(255,248,234,.85)}
+  .s4 .quote{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:clamp(20px,2vw,28px);color:var(--cream);max-width:30ch;line-height:1.25}
+  .s4 .quote::before{content:'"';font-size:2em;color:var(--sun);line-height:.5;display:block;margin-bottom:-.2em}
+  .s4 .footline{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,248,234,.7)}
+  .s4 .waves{position:absolute;left:0;right:0;bottom:0;height:40%;z-index:1;pointer-events:none}
+  .s4 .waves svg{width:100%;height:100%;display:block}
+  .s4 .wave-anim path{animation:waveMove 6s ease-in-out infinite}
+  .s4 .wave-anim path:nth-child(2){animation-duration:8s;animation-delay:-2s}
+  .s4 .wave-anim path:nth-child(3){animation-duration:10s;animation-delay:-4s}
+  @keyframes waveMove{0%,100%{transform:translateX(0)}50%{transform:translateX(-30px)}}
+  .s4 .gull{position:absolute;top:18%;right:14%;width:60px;animation:fly 12s linear infinite;z-index:4}
+  @keyframes fly{0%{transform:translate(0,0)}50%{transform:translate(-40px,-20px)}100%{transform:translate(0,0)}}
 
-  /* slide 7 - castle */
-  .s7{background:linear-gradient(180deg,#fde68a 0%,#fbbf24 40%,#dc2626 100%)}
-  .s7 .stage{grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
-  .s7 .copy{padding:24px}
-  .s7 .num{font-family:'Fraunces';font-style:italic;font-weight:300;font-size:clamp(60px,10vw,140px);line-height:1;color:#7c2d12}
-  .s7 h2{font-family:'Fraunces';font-weight:800;font-size:clamp(36px,6.5vw,90px);line-height:1;letter-spacing:-.02em;color:#1c1917;margin-top:-.15em}
-  .s7 h2 i{font-style:italic;font-weight:400;color:#7c2d12}
-  .s7 .quote{margin-top:24px;font-size:clamp(16px,1.6vw,22px);max-width:520px;line-height:1.55;color:#451a03}
-  .s7 .castle-wrap{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
-  .s7 .castle-wrap svg{width:100%;height:100%;max-height:78vh;filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))}
+  .s5{background:linear-gradient(180deg,#1e1b4b 0%,#312e81 50%,#0e7490 100%);color:var(--cream)}
+  .s5 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;z-index:3}
+  .s5 .col-text{display:flex;flex-direction:column;gap:22px}
+  .s5 .num{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(80px,12vw,180px);color:var(--coral);line-height:.85;letter-spacing:-.04em}
+  .s5 h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(40px,6vw,90px);line-height:.92;letter-spacing:-.02em;color:var(--cream)}
+  .s5 h2 em{font-style:italic;color:var(--rose)}
+  .s5 p{max-width:42ch;font-size:clamp(15px,1.5vw,19px);color:rgba(255,248,234,.82)}
+  .s5 .vibes{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .s5 .col-art{position:relative;height:100%;display:grid;place-items:center}
+  .s5 .col-art svg{width:100%;max-width:520px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.4))}
+  .s5 .stars{position:absolute;inset:0;pointer-events:none}
+  .s5 .stars span{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;box-shadow:0 0 8px #fff;animation:twinkle 3s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
 
-  /* slide 8 - sunset */
-  .s8{background:linear-gradient(180deg,#7c3aed 0%,#db2777 30%,#f97316 60%,#fbbf24 85%,#fef3c7 100%);background-size:100% 200%;animation:sunsetShift 12s ease-in-out infinite alternate}
-  @keyframes sunsetShift{from{background-position:0% 0%}to{background-position:0% 100%}}
-  .s8 .stage{grid-template-rows:1fr auto;align-items:end}
-  .s8 .copy{padding:clamp(40px,5vw,80px);text-align:center;justify-self:center;max-width:900px;z-index:2;position:relative}
-  .s8 .num{font-family:'Fraunces';font-style:italic;font-weight:300;font-size:clamp(60px,10vw,140px);line-height:1;color:rgba(255,255,255,.85)}
-  .s8 h2{font-family:'Fraunces';font-weight:400;font-style:italic;font-size:clamp(48px,9vw,140px);line-height:.95;letter-spacing:-.03em;color:#fff;margin-top:-.15em}
-  .s8 h2 b{font-style:normal;font-weight:800;color:#fef3c7}
-  .s8 .quote{margin-top:24px;font-size:clamp(16px,1.7vw,24px);line-height:1.55;color:#fef3c7;opacity:.95}
-  .s8 .horizon{position:absolute;bottom:0;left:0;width:100%;height:35%;pointer-events:none}
-  .s8 .descsun{position:absolute;left:50%;top:55%;transform:translate(-50%,0);width:min(40vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff 0%,#fde047 40%,#f97316 80%);box-shadow:0 0 100px rgba(251,191,36,.8);animation:sunDescend 10s ease-in-out infinite alternate}
-  @keyframes sunDescend{from{transform:translate(-50%,0)}to{transform:translate(-50%,30%)}}
+  .s6{background:linear-gradient(180deg,#fde68a 0%,#fdba74 35%,#9f6c4f 65%,#5b3a2c 100%)}
+  .s6 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-rows:1fr auto;gap:30px;z-index:3}
+  .s6 .top{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+  .s6 .num{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(80px,12vw,180px);color:var(--cream);line-height:.85;letter-spacing:-.04em;text-shadow:0 4px 0 rgba(91,58,44,.3)}
+  .s6 h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(44px,6.5vw,100px);line-height:.92;letter-spacing:-.02em;color:var(--ink)}
+  .s6 h2 em{font-style:italic;color:var(--coral-dk)}
+  .s6 p{max-width:38ch;font-size:clamp(15px,1.5vw,19px);color:var(--ink-soft)}
+  .s6 .stat{display:flex;gap:30px;margin-top:6px}
+  .s6 .stat div{font-family:'Fraunces',serif}
+  .s6 .stat .v{font-weight:900;font-size:clamp(28px,3vw,42px);line-height:1;color:var(--coral-dk)}
+  .s6 .stat .l{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;font-weight:500}
+  .s6 .footline{display:flex;justify-content:space-between;align-items:flex-end;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(12,31,44,.7)}
+  .s6 .mountain{position:absolute;left:0;right:0;bottom:0;width:100%;height:60%;z-index:1;pointer-events:none}
+  .s6 .mountain svg{width:100%;height:100%;display:block}
+  .s6 .trail{stroke-dasharray:600;stroke-dashoffset:600;animation:trailDraw 5s ease-in-out infinite}
+  @keyframes trailDraw{0%{stroke-dashoffset:600}50%{stroke-dashoffset:0}100%{stroke-dashoffset:-600}}
+  .s6 .hiker{animation:hikerStep 1.2s steps(2) infinite}
+  @keyframes hikerStep{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
-  /* slide 9 - thanks */
-  .s9{background:radial-gradient(circle at 50% 30%,#fef3c7 0%,#fbbf24 35%,#f97316 70%,#dc2626 100%)}
-  .s9 .stage{place-items:center;text-align:center}
-  .s9 .copy{padding:clamp(24px,5vw,80px);max-width:1000px}
-  .s9 .eyebrow{font-size:clamp(11px,1.2vw,14px);letter-spacing:.5em;text-transform:uppercase;color:#7c2d12;margin-bottom:24px}
-  .s9 h2{font-family:'Fraunces';font-weight:900;font-size:clamp(72px,16vw,260px);line-height:.85;letter-spacing:-.04em;color:var(--ink)}
-  .s9 h2 i{font-style:italic;font-weight:400;color:#7c2d12;display:block}
-  .s9 .ico{margin-top:48px;display:flex;justify-content:center;gap:clamp(16px,3vw,36px);flex-wrap:wrap}
-  .s9 .ico span{display:inline-flex;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.6);align-items:center;justify-content:center;font-size:32px;backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.1);animation:icoPop .6s cubic-bezier(.34,1.56,.64,1) backwards}
+  .s7{background:linear-gradient(160deg,#fef3c7 0%,#fdba74 50%,#9a3412 100%)}
+  .s7 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-columns:1fr 1.1fr;gap:50px;align-items:center;z-index:3}
+  .s7 .col-text{display:flex;flex-direction:column;gap:22px}
+  .s7 .num{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(80px,12vw,180px);color:var(--turq-dk);line-height:.85;letter-spacing:-.04em}
+  .s7 h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(40px,5.6vw,86px);line-height:.93;letter-spacing:-.02em;color:var(--ink)}
+  .s7 h2 em{font-style:italic;color:var(--turq-dk)}
+  .s7 p{max-width:42ch;font-size:clamp(15px,1.5vw,19px);color:var(--ink-soft)}
+  .s7 .dossier{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin-top:14px;font-size:13px;border-top:1px solid rgba(12,31,44,.2);padding-top:14px;max-width:42ch}
+  .s7 .dossier dt{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;align-self:center}
+  .s7 .dossier dd{font-family:'Fraunces',serif;font-style:italic;font-weight:600;color:var(--ink)}
+  .s7 .col-art{position:relative;height:100%;display:grid;place-items:center}
+  .s7 .col-art svg{width:100%;max-width:580px;filter:drop-shadow(0 30px 60px rgba(12,31,44,.3))}
+  .s7 .parallax{animation:floatY 6s ease-in-out infinite}
+  .s7 .parallax.p2{animation-duration:8s;animation-delay:-1s}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
-  /* shared entrance choreography */
-  .slide.active .copy>*{animation:rise .7s cubic-bezier(.22,1,.36,1) backwards}
-  .slide.active .copy>*:nth-child(1){animation-delay:.1s}
-  .slide.active .copy>*:nth-child(2){animation-delay:.22s}
-  .slide.active .copy>*:nth-child(3){animation-delay:.34s}
-  .slide.active .copy>*:nth-child(4){animation-delay:.46s}
-  .slide.active .copy>*:nth-child(5){animation-delay:.58s}
-  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-  @keyframes icoPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
-  .s9.active .ico span{animation:icoPop .6s cubic-bezier(.34,1.56,.64,1) backwards}
-  .s9.active .ico span:nth-child(1){animation-delay:.6s}
-  .s9.active .ico span:nth-child(2){animation-delay:.7s}
-  .s9.active .ico span:nth-child(3){animation-delay:.8s}
-  .s9.active .ico span:nth-child(4){animation-delay:.9s}
-  .s9.active .ico span:nth-child(5){animation-delay:1.0s}
-  .s9.active .ico span:nth-child(6){animation-delay:1.1s}
-  .s9.active .ico span:nth-child(7){animation-delay:1.2s}
-  .s9.active .ico span:nth-child(8){animation-delay:1.3s}
+  .s8{background:linear-gradient(135deg,#fbbf24 0%,#f97316 35%,#ec4899 70%,#7c3aed 100%);color:var(--cream);position:relative;overflow:hidden}
+  .s8::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 90%,rgba(252,165,165,.5) 0%,transparent 60%);pointer-events:none}
+  .s8 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-rows:1fr auto;gap:30px;z-index:3}
+  .s8 .center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px}
+  .s8 .num{font-family:'Fraunces',serif;font-style:italic;font-weight:900;font-size:clamp(80px,12vw,180px);color:var(--cream);line-height:.85;letter-spacing:-.04em;opacity:.95}
+  .s8 h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(56px,9vw,160px);line-height:.88;letter-spacing:-.03em;color:var(--cream);text-shadow:0 4px 24px rgba(124,28,107,.3)}
+  .s8 h2 em{font-style:italic;color:var(--sun)}
+  .s8 .center p{max-width:46ch;font-size:clamp(16px,1.6vw,21px);color:rgba(255,248,234,.92)}
+  .s8 .footline{display:flex;justify-content:space-between;align-items:flex-end;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,248,234,.85)}
+  .s8 .horizon{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%;z-index:1;pointer-events:none}
+  .s8 .horizon svg{width:100%;height:100%;display:block}
+  .s8 .descend{animation:descend 8s ease-in-out infinite}
+  @keyframes descend{0%,100%{transform:translateY(-12px)}50%{transform:translateY(8px)}}
+  .s8 .silhouette{position:absolute;left:0;right:0;bottom:0;width:100%;z-index:2;pointer-events:none}
 
-  /* chrome */
-  .chrome{position:fixed;top:0;left:0;right:0;padding:20px clamp(20px,3vw,40px);display:flex;align-items:center;justify-content:space-between;z-index:10;pointer-events:none;mix-blend-mode:difference;color:#fff}
-  .chrome .brand{font-family:'Fraunces';font-style:italic;font-size:14px;letter-spacing:.1em}
-  .chrome .counter{font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:.3em}
-  .chrome .counter b{font-family:'Fraunces';font-weight:700;font-size:18px;letter-spacing:0}
-
-  .nav{position:fixed;bottom:24px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:20}
-  .dot{width:36px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);border:0;cursor:pointer;padding:0;transition:background .3s,transform .3s}
-  .dot.active{background:#fff;transform:scaleY(1.6)}
-  .dot:hover{background:rgba(255,255,255,.7)}
-
-  .arrow{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.3);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:15;transition:background .25s,transform .25s;font-family:'Inter'}
-  .arrow:hover{background:rgba(255,255,255,.35);transform:translateY(-50%) scale(1.08)}
-  .arrow.prev{left:20px}
-  .arrow.next{right:20px}
-  .arrow:disabled{opacity:.3;cursor:not-allowed}
-
-  .hint{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.6);mix-blend-mode:difference;pointer-events:none;animation:hintFade 6s ease-out forwards}
-  @keyframes hintFade{0%,70%{opacity:1}100%{opacity:0}}
-
-  @media (max-width:760px){
-    .slide{padding:60px 20px 80px}
-    .s1 .stage,.s3 .stage,.s7 .stage{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
-    .arrow{width:40px;height:40px}
-  }
+  .s9{background:linear-gradient(160deg,#fef3c7 0%,#fed7aa 40%,#67e8f9 80%,#0e7490 100%)}
+  .s9 .grid{position:relative;width:100%;height:100%;padding:clamp(60px,7vw,100px) clamp(40px,6vw,90px);display:grid;grid-template-rows:auto 1fr auto;gap:30px;z-index:3}
+  .s9 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:30px}
+  .s9 .top .pill-row{display:flex;gap:10px;flex-wrap:wrap}
+  .s9 .center{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px}
+  .s9 h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(80px,15vw,260px);line-height:.82;letter-spacing:-.04em;color:var(--ink)}
+  .s9 h2 em{font-style:italic;color:var(--coral-dk)}
+  .s9 .center .sig{display:flex;align-items:center;gap:18px;margin-top:6px}
+  .s9 .center .sig span{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:clamp(20px,2vw,28px);color:var(--ink-soft)}
+  .s9 .center .sig .line{width:60px;height:2px;background:var(--ink);opacity:.4}
+  .s9 .icons{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid rgba(12,31,44,.2);padding-top:24px}
+  .s9 .icons .item{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;text-align:center}
+  .s9 .icons .icon{font-size:clamp(22px,2.6vw,32px)}
+  .s9 .icons .label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);font-weight:500}
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.2s !important}
+    .slide{transition:opacity .2s ease}
+  }
+
+  @media print{
+    html,body{height:auto;overflow:visible;background:#fff}
+    .stage{position:static}
+    .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;height:100vh;display:grid}
+    .hud{display:none}
+  }
+
+  @media (max-width:720px){
+    .s2 .grid,.s3 .grid,.s5 .grid,.s7 .grid{grid-template-columns:1fr;gap:30px}
+    .s4 .top,.s6 .top{grid-template-columns:1fr;gap:20px}
+    .s1 h1{font-size:clamp(48px,14vw,90px)}
+    .s9 h2{font-size:clamp(64px,18vw,120px)}
+    .hud .nav button{width:36px;height:36px}
   }
 </style>
 </head>
-<body>
+<body class="theme-light">
 
-<header class="chrome">
-  <div class="brand">48h · Puerto Colombia</div>
-  <div class="counter"><b id="cur">01</b> / 09</div>
-</header>
+<div class="stage" id="stage" aria-roledescription="carousel">
 
-<main class="deck" id="deck" aria-live="polite">
-
-  <!-- 1 cover -->
-  <section class="slide s1 active" data-slide="1">
-    <div class="stage">
-      <div class="copy">
-        <div class="eyebrow">English Oral Exam · By Sebastián Ordoñez</div>
-        <h1>Forty-Eight<br><b>Hours.</b></h1>
-        <p class="lead">A weekend plan in Puerto Colombia. Sunny weather, salt air, and a coastline made for postcards.</p>
-        <div class="meta">
-          <div>Where<b>Puerto Colombia</b></div>
-          <div>When<b>January</b></div>
-          <div>Vibe<b>Sunny &amp; Calm</b></div>
-        </div>
-      </div>
-      <div class="sun-art">
-        <div class="sun"></div>
-        <svg class="palm" viewBox="0 0 200 300" fill="none">
-          <path d="M100 300 Q95 200 100 110" stroke="#1c1917" stroke-width="8" stroke-linecap="round"/>
-          <path d="M100 110 Q40 80 10 30" stroke="#15803d" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M100 110 Q60 60 50 10" stroke="#16a34a" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M100 110 Q140 70 170 20" stroke="#15803d" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M100 110 Q160 90 190 50" stroke="#22c55e" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M100 110 Q90 50 70 20" stroke="#16a34a" stroke-width="14" stroke-linecap="round" fill="none"/>
-        </svg>
-        <svg class="palm palm-2" viewBox="0 0 200 300" fill="none">
-          <path d="M100 300 Q95 200 100 110" stroke="#1c1917" stroke-width="8" stroke-linecap="round"/>
-          <path d="M100 110 Q40 80 10 30" stroke="#15803d" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M100 110 Q60 60 50 10" stroke="#16a34a" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M100 110 Q140 70 170 20" stroke="#15803d" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M100 110 Q160 90 190 50" stroke="#22c55e" stroke-width="14" stroke-linecap="round" fill="none"/>
-        </svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2 historic pier -->
-  <section class="slide s2" data-slide="2">
-    <div class="frame">
-      <svg class="pier-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#7dd3fc"/>
-            <stop offset="1" stop-color="#0ea5e9"/>
-          </linearGradient>
-          <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#0ea5e9"/>
-            <stop offset="1" stop-color="#0e7490"/>
-          </linearGradient>
-        </defs>
-        <rect width="1200" height="420" fill="url(#sky2)"/>
-        <rect y="420" width="1200" height="280" fill="url(#sea2)"/>
-        <circle cx="980" cy="180" r="60" fill="#fef3c7" opacity=".9"/>
-        <!-- pier deck -->
-        <path d="M -50 460 L 1100 380 L 1100 410 L -50 490 Z" fill="#92400e"/>
-        <path d="M -50 490 L 1100 410 L 1100 425 L -50 505 Z" fill="#78350f"/>
-        <!-- pillars -->
-        <g fill="#451a03">
-          <rect x="80" y="490" width="14" height="180"/>
-          <rect x="220" y="475" width="14" height="195"/>
-          <rect x="360" y="460" width="14" height="210"/>
-          <rect x="500" y="445" width="14" height="225"/>
-          <rect x="640" y="430" width="14" height="240"/>
-          <rect x="780" y="415" width="14" height="255"/>
-          <rect x="920" y="400" width="14" height="270"/>
+  <section class="slide s1 active" data-theme="light" aria-label="Cover">
+    <svg class="sun" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="#f97316">
+        <circle cx="100" cy="100" r="42"/>
+        <g stroke="#f97316" stroke-width="6" stroke-linecap="round">
+          <line x1="100" y1="20" x2="100" y2="44"/>
+          <line x1="100" y1="156" x2="100" y2="180"/>
+          <line x1="20" y1="100" x2="44" y2="100"/>
+          <line x1="156" y1="100" x2="180" y2="100"/>
+          <line x1="44" y1="44" x2="60" y2="60"/>
+          <line x1="140" y1="140" x2="156" y2="156"/>
+          <line x1="156" y1="44" x2="140" y2="60"/>
+          <line x1="60" y1="140" x2="44" y2="156"/>
         </g>
-        <!-- railing -->
-        <path d="M -50 460 L 1100 380" stroke="#1c1917" stroke-width="3"/>
-        <g stroke="#1c1917" stroke-width="2">
-          <line x1="80" y1="430" x2="80" y2="460"/>
-          <line x1="220" y1="420" x2="220" y2="475"/>
-          <line x1="360" y1="410" x2="360" y2="460"/>
-          <line x1="500" y1="400" x2="500" y2="445"/>
-          <line x1="640" y1="390" x2="640" y2="430"/>
-          <line x1="780" y1="378" x2="780" y2="415"/>
-          <line x1="920" y1="368" x2="920" y2="400"/>
-        </g>
-        <!-- birds -->
-        <path d="M150 130 q15 -12 30 0 q15 -12 30 0" stroke="#1c1917" stroke-width="3" fill="none"/>
-        <path d="M260 90 q12 -10 24 0 q12 -10 24 0" stroke="#1c1917" stroke-width="3" fill="none"/>
-        <path d="M420 150 q10 -8 20 0 q10 -8 20 0" stroke="#1c1917" stroke-width="3" fill="none"/>
-      </svg>
-      <div class="flash f1"></div>
-      <div class="flash f2"></div>
-      <div class="flash f3"></div>
-    </div>
-    <div class="stage">
-      <div></div>
-      <div class="copy">
-        <div class="num">02</div>
-        <h2>The Historic Pier</h2>
-        <p class="quote">"First, I'm gonna visit the Historic Pier to take some photos."</p>
-        <div class="tag">📸 Saturday · Morning</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3 breakfast -->
-  <section class="slide s3" data-slide="3">
-    <div class="stage">
-      <div class="copy left">
-        <div class="num">03</div>
-        <h2>Breakfast<br><i>by the sea.</i></h2>
-        <p class="quote">"Then, I'm gonna have a traditional breakfast near the ocean."</p>
-        <div class="tags">
-          <span class="tag">Arepa de huevo</span>
-          <span class="tag">Café tinto</span>
-          <span class="tag">Salt breeze</span>
-        </div>
-      </div>
-      <div class="right">
-        <div class="plate">
-          <div class="steam"><span></span><span></span><span></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4 pradomar -->
-  <section class="slide s4" data-slide="4">
-    <div class="stage">
-      <div></div>
-      <div class="copy">
-        <div class="num">04</div>
-        <h2>Pradomar Beach.<br><em>Sea breeze, slow afternoon.</em></h2>
-        <p class="quote">"In the afternoon, I'm gonna go to Pradomar Beach. I'm gonna relax and enjoy the sea breeze because it is very peaceful."</p>
-      </div>
-    </div>
-    <div class="waves">
-      <div class="wave wave-3">
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 Q300 0 600 60 T1200 60 V120 H0 Z" fill="#0e7490" opacity=".7"/></svg>
-      </div>
-      <div class="wave wave-2">
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 Q300 20 600 60 T1200 60 V120 H0 Z" fill="#14b8a6"/></svg>
-      </div>
-      <div class="wave wave-1">
-        <svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 80 Q300 40 600 80 T1200 80 V120 H0 Z" fill="#67e8f9"/></svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 main plaza -->
-  <section class="slide s5" data-slide="5">
-    <div class="lights" id="lights5"></div>
-    <div class="stage">
-      <div class="copy">
-        <div class="num">05</div>
-        <h2>Dinner at the<br><i>Main Plaza.</i></h2>
-        <p class="quote">"At night, I'm gonna have dinner at the Main Plaza. The atmosphere there is very lively and fun."</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6 cerro de cupino -->
-  <section class="slide s6" data-slide="6">
-    <div class="copy">
-      <div class="num">06</div>
-      <h2>Up to <b>Cerro de Cupino.</b></h2>
-      <p class="quote">"On Sunday morning, I'm gonna hike up to Cerro de Cupino. From the top, you can see a beautiful landscape of the coast."</p>
-    </div>
-    <svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
-      <defs>
-        <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#15803d"/></linearGradient>
-        <linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#166534"/></linearGradient>
-      </defs>
-      <path d="M0 700 L0 480 L200 320 L420 460 L640 280 L880 420 L1080 320 L1200 380 L1200 700 Z" fill="url(#mtn1)" opacity=".7"/>
-      <path d="M0 700 L0 560 L150 460 L350 540 L560 400 L780 500 L980 420 L1200 480 L1200 700 Z" fill="url(#mtn2)"/>
-      <!-- trail -->
-      <path id="trail" d="M50 680 Q200 620 280 580 T520 460 T780 380 T1000 300" stroke="#fff" stroke-width="4" stroke-dasharray="10 8" fill="none" opacity=".9"/>
-      <!-- hiker dot -->
-      <circle r="9" fill="#dc2626" stroke="#fff" stroke-width="3">
-        <animateMotion dur="6s" repeatCount="indefinite">
-          <mpath href="#trail"/>
-        </animateMotion>
-      </circle>
-      <!-- flag at top -->
-      <g transform="translate(1000 300)">
-        <rect x="-1" y="-30" width="2" height="30" fill="#1c1917"/>
-        <path d="M0 -30 L20 -25 L0 -20 Z" fill="#dc2626"/>
       </g>
-      <!-- sun -->
-      <circle cx="900" cy="120" r="50" fill="#fef3c7" opacity=".9"/>
+    </svg>
+    <svg class="palm" viewBox="0 0 300 400" aria-hidden="true">
+      <path d="M150 400 Q145 250 155 100" stroke="#3f2d1f" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <g fill="#0e7490">
+        <path d="M155 100 Q60 70 20 30 Q70 70 110 110 Q90 80 50 100 Q100 95 130 120 Z"/>
+        <path d="M155 100 Q250 70 290 30 Q240 70 200 110 Q220 80 260 100 Q210 95 180 120 Z"/>
+        <path d="M155 100 Q140 30 100 0 Q150 50 160 90 Z"/>
+        <path d="M155 100 Q170 30 210 0 Q160 50 155 90 Z"/>
+        <path d="M155 100 Q60 130 30 180 Q90 140 130 130 Z"/>
+        <path d="M155 100 Q250 130 280 180 Q220 140 180 130 Z"/>
+      </g>
+      <g fill="#7c2d12">
+        <ellipse cx="148" cy="105" rx="6" ry="5"/>
+        <ellipse cx="160" cy="108" rx="6" ry="5"/>
+        <ellipse cx="155" cy="115" rx="6" ry="5"/>
+      </g>
+    </svg>
+    <svg class="palm2" viewBox="0 0 300 400" aria-hidden="true">
+      <path d="M150 400 Q160 250 145 100" stroke="#3f2d1f" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <g fill="#14b8a6">
+        <path d="M145 100 Q50 80 10 40 Q60 80 100 120 Q80 90 40 110 Q90 105 120 130 Z"/>
+        <path d="M145 100 Q240 80 280 40 Q230 80 190 120 Q210 90 250 110 Q200 105 170 130 Z"/>
+        <path d="M145 100 Q130 30 90 0 Q140 50 150 90 Z"/>
+        <path d="M145 100 Q160 30 200 0 Q150 50 145 90 Z"/>
+      </g>
+    </svg>
+
+    <div class="grid stagger">
+      <div class="meta">
+        <div class="left">
+          <span class="pill">Vol. 01 · Travel Diary</span>
+          <span class="eyebrow">Atlántico · Caribbean Coast</span>
+        </div>
+        <div class="right">
+          A weekend in<br/>January 2026<br/>· · ·<br/>Sunny, 31°C
+        </div>
+      </div>
+      <h1>
+        48&nbsp;Hours<br/>in <em>Puerto<br/>Colombia</em>
+        <span class="small">— a short field guide for a sunny weekend by the sea.</span>
+      </h1>
+      <div class="footline">
+        <p>Good morning, teacher. Today I'd like to take you on a small journey to one of my favorite weekend escapes — a sunny coastal town just outside Barranquilla.</p>
+        <span class="stamp">Sebastián Ordóñez</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s2" data-theme="light" aria-label="Historic Pier">
+    <span class="flash f1"></span>
+    <span class="flash f2"></span>
+    <span class="flash f3"></span>
+    <div class="grid">
+      <div class="col-text stagger">
+        <span class="num">02</span>
+        <span class="eyebrow">Saturday · Morning</span>
+        <h2>The <em>Historic Pier</em></h2>
+        <p>We started our day at the iconic <strong>Muelle Histórico</strong> — a long wooden pier reaching out into the Caribbean. Once one of the most important ports in Colombia, today it's a place to walk, breathe, and take photos.</p>
+        <div class="tags">
+          <span class="pill">📸 Photos</span>
+          <span class="pill">🌊 Sea breeze</span>
+          <span class="pill">🏛️ 1893</span>
+        </div>
+      </div>
+      <div class="col-art stagger">
+        <svg viewBox="0 0 600 480" aria-hidden="true">
+          <defs>
+            <linearGradient id="seaG" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#67e8f9"/>
+              <stop offset="1" stop-color="#0e7490"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="280" width="600" height="200" fill="url(#seaG)"/>
+          <path d="M0 280 Q150 275 300 280 T600 280 L600 290 L0 290 Z" fill="rgba(255,255,255,.2)"/>
+          <g fill="#7c4a2a" stroke="#3f2d1f" stroke-width="2">
+            <rect x="40" y="275" width="500" height="12"/>
+            <rect x="40" y="275" width="500" height="6" fill="#a86b3f"/>
+          </g>
+          <g fill="#3f2d1f">
+            <rect x="60" y="287" width="6" height="80"/>
+            <rect x="120" y="287" width="6" height="100"/>
+            <rect x="180" y="287" width="6" height="110"/>
+            <rect x="240" y="287" width="6" height="120"/>
+            <rect x="300" y="287" width="6" height="130"/>
+            <rect x="360" y="287" width="6" height="125"/>
+            <rect x="420" y="287" width="6" height="120"/>
+            <rect x="480" y="287" width="6" height="105"/>
+          </g>
+          <g stroke="#3f2d1f" stroke-width="2" fill="none">
+            <line x1="40" y1="270" x2="540" y2="270"/>
+            <line x1="40" y1="262" x2="540" y2="262"/>
+            <g>
+              <line x1="60" y1="262" x2="60" y2="275"/>
+              <line x1="120" y1="262" x2="120" y2="275"/>
+              <line x1="180" y1="262" x2="180" y2="275"/>
+              <line x1="240" y1="262" x2="240" y2="275"/>
+              <line x1="300" y1="262" x2="300" y2="275"/>
+              <line x1="360" y1="262" x2="360" y2="275"/>
+              <line x1="420" y1="262" x2="420" y2="275"/>
+              <line x1="480" y1="262" x2="480" y2="275"/>
+            </g>
+          </g>
+          <g>
+            <rect x="500" y="200" width="22" height="78" fill="#fef3c7" stroke="#3f2d1f" stroke-width="2"/>
+            <rect x="500" y="218" width="22" height="14" fill="#f97316"/>
+            <rect x="496" y="194" width="30" height="8" fill="#3f2d1f"/>
+            <rect x="506" y="180" width="10" height="14" fill="#fbbf24"/>
+            <polygon points="506,180 511,170 516,180" fill="#3f2d1f"/>
+          </g>
+          <g transform="translate(180,210)">
+            <circle cx="0" cy="0" r="10" fill="#fef3c7" stroke="#3f2d1f" stroke-width="2"/>
+            <rect x="-7" y="9" width="14" height="28" fill="#f97316"/>
+            <rect x="-3" y="-4" width="18" height="12" fill="#3f2d1f" rx="2"/>
+            <circle cx="9" cy="2" r="4" fill="#67e8f9" stroke="#3f2d1f" stroke-width="1"/>
+            <line x1="-5" y1="36" x2="-7" y2="55" stroke="#3f2d1f" stroke-width="3"/>
+            <line x1="5" y1="36" x2="7" y2="55" stroke="#3f2d1f" stroke-width="3"/>
+          </g>
+          <g stroke="#0c1f2c" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M120 100 Q128 92 136 100 Q144 92 152 100"/>
+            <path d="M380 80 Q388 72 396 80 Q404 72 412 80"/>
+            <path d="M280 130 Q286 124 292 130 Q298 124 304 130"/>
+          </g>
+          <g stroke="#fff" stroke-width="2" fill="none" opacity=".6">
+            <path d="M0 360 Q50 355 100 360 T200 360 T300 360 T400 360 T500 360 T600 360"/>
+            <path d="M0 400 Q50 395 100 400 T200 400 T300 400 T400 400 T500 400 T600 400"/>
+            <path d="M0 440 Q50 435 100 440 T200 440 T300 440 T400 440 T500 440 T600 440"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s3" data-theme="light" aria-label="Traditional Breakfast">
+    <span class="steam s-1"></span>
+    <span class="steam s-2"></span>
+    <span class="steam s-3"></span>
+    <div class="grid">
+      <div class="col-text stagger">
+        <span class="num">03</span>
+        <span class="eyebrow">Saturday · 9:30 AM</span>
+        <h2>A traditional <em>breakfast</em><br/>by the ocean.</h2>
+        <p>After the pier, we found a small spot facing the sea. <strong>Arepas de huevo</strong>, hot chocolate, fresh fruit — and a salty breeze coming off the water. Simple, slow, perfect.</p>
+        <div class="menu">
+          <div><span class="em">🥚</span> Arepa de huevo</div>
+          <div><span class="em">☕</span> Chocolate caliente</div>
+          <div><span class="em">🥭</span> Mango fresco</div>
+        </div>
+      </div>
+      <div class="col-art stagger">
+        <svg viewBox="0 0 520 480" aria-hidden="true">
+          <rect x="0" y="0" width="520" height="200" fill="#67e8f9" opacity=".4"/>
+          <path d="M0 200 Q130 195 260 200 T520 200 L520 240 L0 240 Z" fill="#14b8a6" opacity=".5"/>
+          <g stroke="#fff" stroke-width="2" fill="none" opacity=".7">
+            <path d="M0 220 Q40 218 80 220 T160 220 T240 220 T320 220 T400 220 T480 220 T520 220"/>
+          </g>
+          <g stroke="#0c1f2c" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M80 80 Q88 72 96 80 Q104 72 112 80"/>
+            <path d="M380 60 Q388 52 396 60 Q404 52 412 60"/>
+          </g>
+          <ellipse cx="260" cy="380" rx="240" ry="36" fill="#92400e"/>
+          <ellipse cx="260" cy="372" rx="240" ry="36" fill="#c2410c"/>
+          <ellipse cx="260" cy="365" rx="200" ry="28" fill="#fef3c7"/>
+          <g transform="translate(120,280)">
+            <ellipse cx="0" cy="80" rx="42" ry="8" fill="#3f2d1f" opacity=".3"/>
+            <path d="M-40 0 L40 0 L36 80 L-36 80 Z" fill="#fff8ea" stroke="#3f2d1f" stroke-width="2"/>
+            <ellipse cx="0" cy="0" rx="40" ry="10" fill="#3f2d1f"/>
+            <ellipse cx="0" cy="-2" rx="36" ry="8" fill="#7c2d12"/>
+            <path d="M40 14 Q60 18 60 36 Q60 52 40 56" fill="none" stroke="#fff8ea" stroke-width="6"/>
+            <path d="M40 14 Q60 18 60 36 Q60 52 40 56" fill="none" stroke="#3f2d1f" stroke-width="2"/>
+          </g>
+          <g transform="translate(280,310)">
+            <ellipse cx="0" cy="50" rx="120" ry="20" fill="#3f2d1f" opacity=".25"/>
+            <ellipse cx="0" cy="40" rx="115" ry="22" fill="#fff"/>
+            <ellipse cx="0" cy="38" rx="105" ry="18" fill="#fef3c7"/>
+            <ellipse cx="0" cy="20" rx="60" ry="22" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+            <ellipse cx="0" cy="14" rx="55" ry="18" fill="#fde68a"/>
+            <ellipse cx="0" cy="14" rx="20" ry="6" fill="#f97316"/>
+            <circle cx="0" cy="13" r="4" fill="#fef3c7"/>
+          </g>
+          <g transform="translate(420,295)">
+            <ellipse cx="0" cy="60" rx="50" ry="10" fill="#3f2d1f" opacity=".25"/>
+            <path d="M-40 30 Q-38 60 0 64 Q38 60 40 30 Z" fill="#0e7490" stroke="#3f2d1f" stroke-width="2"/>
+            <ellipse cx="0" cy="30" rx="40" ry="10" fill="#14b8a6"/>
+            <circle cx="-12" cy="22" r="10" fill="#f97316"/>
+            <circle cx="10" cy="20" r="11" fill="#fbbf24"/>
+            <circle cx="0" cy="32" r="9" fill="#dc2626"/>
+            <circle cx="-22" cy="30" r="7" fill="#84cc16"/>
+            <circle cx="20" cy="34" r="7" fill="#7c3aed"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s4" data-theme="dark" aria-label="Pradomar Beach">
+    <svg class="gull" viewBox="0 0 60 30" aria-hidden="true">
+      <path d="M5 18 Q15 6 30 14 Q45 6 55 18" stroke="#fff8ea" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="grid">
+      <div class="top">
+        <div class="stagger">
+          <span class="num">04</span>
+          <br/>
+          <span class="eyebrow" style="color:var(--sun)">Saturday · Afternoon</span>
+        </div>
+        <div class="stagger">
+          <h2>Then, <em>Pradomar</em><br/>Beach.</h2>
+          <p style="margin-top:18px">A wide stretch of warm sand, palm trees leaning into the wind, and the kind of water that makes you forget what day it is.</p>
+          <p class="quote" style="margin-top:24px">Sun on my skin. Salt in the air. Waves doing the talking.</p>
+        </div>
+      </div>
+      <div class="footline stagger">
+        <span>11°02′ N · 74°57′ W</span>
+        <span>Pradomar Beach · Atlántico</span>
+      </div>
+    </div>
+    <div class="waves" aria-hidden="true">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <g class="wave-anim">
+          <path d="M0 160 Q360 100 720 160 T1440 160 L1440 320 L0 320 Z" fill="#0e7490" opacity=".7"/>
+          <path d="M0 200 Q360 150 720 200 T1440 200 L1440 320 L0 320 Z" fill="#0c4a6e" opacity=".7"/>
+          <path d="M0 240 Q360 200 720 240 T1440 240 L1440 320 L0 320 Z" fill="#082f49"/>
+        </g>
+        <g fill="#fff" opacity=".4">
+          <circle cx="200" cy="180" r="2"/>
+          <circle cx="500" cy="170" r="2"/>
+          <circle cx="800" cy="190" r="2"/>
+          <circle cx="1100" cy="170" r="2"/>
+          <circle cx="1300" cy="200" r="2"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="slide s5" data-theme="dark" aria-label="Main Plaza Dinner">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="grid">
+      <div class="col-text stagger">
+        <span class="num">05</span>
+        <span class="eyebrow" style="color:var(--rose)">Saturday · 8:00 PM</span>
+        <h2>Dinner at the<br/><em>Main Plaza</em>.</h2>
+        <p>The plaza came alive at night — strings of light between trees, music in the background, families on benches and the smell of grilled food everywhere. We had fresh fish and patacones at one of the small restaurants by the church.</p>
+        <div class="vibes">
+          <span class="pill">🎶 Live cumbia</span>
+          <span class="pill">🐟 Fresh fish</span>
+          <span class="pill">✨ Lively</span>
+        </div>
+      </div>
+      <div class="col-art stagger">
+        <svg viewBox="0 0 520 520" aria-hidden="true">
+          <circle cx="430" cy="100" r="40" fill="#fde68a"/>
+          <circle cx="442" cy="92" r="36" fill="#312e81"/>
+          <g fill="#fef3c7">
+            <rect x="180" y="240" width="160" height="160"/>
+            <polygon points="180,240 260,170 340,240"/>
+            <rect x="240" y="170" width="40" height="60"/>
+            <polygon points="240,170 260,140 280,170"/>
+            <rect x="255" y="142" width="10" height="16"/>
+            <line x1="260" y1="130" x2="260" y2="142" stroke="#fef3c7" stroke-width="2"/>
+            <circle cx="260" cy="128" r="3"/>
+            <rect x="245" y="320" width="30" height="80" fill="#7c2d12"/>
+            <circle cx="260" cy="280" r="14" fill="#7c2d12"/>
+            <rect x="200" y="290" width="20" height="40" fill="#7c2d12" rx="10"/>
+            <rect x="300" y="290" width="20" height="40" fill="#7c2d12" rx="10"/>
+          </g>
+          <g fill="#fdba74">
+            <rect x="60" y="290" width="120" height="110"/>
+            <rect x="340" y="290" width="120" height="110"/>
+          </g>
+          <g fill="#7c2d12">
+            <rect x="80" y="320" width="20" height="30"/>
+            <rect x="120" y="320" width="20" height="30"/>
+            <rect x="160" y="320" width="20" height="30"/>
+            <rect x="360" y="320" width="20" height="30"/>
+            <rect x="400" y="320" width="20" height="30"/>
+            <rect x="440" y="320" width="20" height="30"/>
+          </g>
+          <rect x="0" y="400" width="520" height="120" fill="#1e1b4b"/>
+          <ellipse cx="260" cy="400" rx="260" ry="20" fill="#312e81"/>
+          <g stroke="#fbbf24" stroke-width="1" fill="none">
+            <path d="M30 200 Q260 240 490 200" opacity=".5"/>
+          </g>
+          <g fill="#fbbf24">
+            <circle cx="80" cy="216" r="3"/>
+            <circle cx="140" cy="226" r="3"/>
+            <circle cx="200" cy="234" r="3"/>
+            <circle cx="260" cy="237" r="3"/>
+            <circle cx="320" cy="234" r="3"/>
+            <circle cx="380" cy="226" r="3"/>
+            <circle cx="440" cy="216" r="3"/>
+          </g>
+          <g fill="#0c1f2c">
+            <rect x="100" y="370" width="8" height="30"/>
+            <circle cx="104" cy="368" r="5"/>
+            <rect x="120" y="372" width="8" height="28"/>
+            <circle cx="124" cy="370" r="5"/>
+            <rect x="240" y="372" width="8" height="28"/>
+            <circle cx="244" cy="370" r="5"/>
+            <rect x="380" y="370" width="8" height="30"/>
+            <circle cx="384" cy="368" r="5"/>
+          </g>
+          <g transform="translate(200,420)">
+            <rect x="0" y="0" width="120" height="6" fill="#92400e"/>
+            <rect x="6" y="6" width="6" height="40" fill="#92400e"/>
+            <rect x="108" y="6" width="6" height="40" fill="#92400e"/>
+            <ellipse cx="40" cy="-4" rx="22" ry="4" fill="#fef3c7"/>
+            <ellipse cx="80" cy="-4" rx="22" ry="4" fill="#fef3c7"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s6" data-theme="light" aria-label="Cerro de Cupino">
+    <div class="grid">
+      <div class="top">
+        <div class="stagger">
+          <span class="num">06</span>
+          <br/>
+          <span class="eyebrow">Sunday · Sunrise</span>
+          <div class="stat" style="margin-top:14px">
+            <div><div class="v">~85m</div><div class="l">Elevation</div></div>
+            <div><div class="v">30 min</div><div class="l">To the top</div></div>
+            <div><div class="v">360°</div><div class="l">View</div></div>
+          </div>
+        </div>
+        <div class="stagger">
+          <h2>We hiked up to<br/><em>Cerro de Cupino</em>.</h2>
+          <p style="margin-top:18px">A short but rewarding hike. From the top, the whole town opens up — the pier, the rooftops, and the Caribbean stretching as far as the eye can see.</p>
+        </div>
+      </div>
+      <div class="footline stagger">
+        <span>Sunday · 06:42 AM</span>
+        <span>Coordinates: 10°59′ N · 74°58′ W</span>
+      </div>
+    </div>
+    <div class="mountain" aria-hidden="true">
+      <svg viewBox="0 0 1440 540" preserveAspectRatio="none">
+        <polygon points="0,540 0,300 200,200 380,260 560,180 760,260 940,200 1140,280 1300,220 1440,300 1440,540" fill="#5b3a2c"/>
+        <polygon points="0,540 0,360 180,280 340,330 520,260 720,330 900,280 1100,340 1280,290 1440,360 1440,540" fill="#7c4a2a"/>
+        <polygon points="0,540 0,400 220,340 420,400 620,330 820,400 1020,350 1220,400 1440,340 1440,540" fill="#92400e"/>
+        <path class="trail" d="M100 520 Q300 460 480 440 Q620 420 720 380 Q800 350 880 320 Q960 290 1040 270" stroke="#fef3c7" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="8 8"/>
+        <g class="hiker" transform="translate(720,360)">
+          <rect x="-3" y="-22" width="6" height="14" fill="#0c1f2c"/>
+          <circle cx="0" cy="-26" r="5" fill="#fef3c7" stroke="#0c1f2c" stroke-width="1"/>
+          <line x1="-2" y1="-8" x2="-6" y2="6" stroke="#0c1f2c" stroke-width="3" stroke-linecap="round"/>
+          <line x1="2" y1="-8" x2="6" y2="6" stroke="#0c1f2c" stroke-width="3" stroke-linecap="round"/>
+          <line x1="3" y1="-16" x2="14" y2="-22" stroke="#0c1f2c" stroke-width="2" stroke-linecap="round"/>
+          <line x1="14" y1="-22" x2="14" y2="8" stroke="#92400e" stroke-width="2"/>
+        </g>
+        <g transform="translate(1040,270)">
+          <line x1="0" y1="0" x2="0" y2="-30" stroke="#0c1f2c" stroke-width="2"/>
+          <polygon points="0,-30 18,-25 0,-20" fill="#f97316"/>
+        </g>
+        <g stroke="#0c1f2c" stroke-width="2" fill="none" stroke-linecap="round">
+          <path d="M300 100 Q310 90 320 100 Q330 90 340 100"/>
+          <path d="M900 80 Q910 70 920 80 Q930 70 940 80"/>
+        </g>
+        <g fill="#14532d">
+          <polygon points="200,420 190,440 210,440"/>
+          <polygon points="200,430 188,455 212,455"/>
+          <polygon points="600,440 590,460 610,460"/>
+          <polygon points="600,450 588,475 612,475"/>
+          <polygon points="1200,420 1190,440 1210,440"/>
+          <polygon points="1200,430 1188,455 1212,455"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="slide s7" data-theme="light" aria-label="Castle of San Antonio de Salgar">
+    <div class="grid">
+      <div class="col-text stagger">
+        <span class="num">07</span>
+        <span class="eyebrow">Sunday · Midday</span>
+        <h2>Castle of <em>San Antonio<br/>de Salgar</em>.</h2>
+        <p>An old colonial fortress overlooking the sea. Today it's a small cultural center — quiet, breezy, with art exhibitions and pieces of local history along its stone walls.</p>
+        <dl class="dossier">
+          <dt>Built</dt><dd>1848</dd>
+          <dt>Style</dt><dd>Spanish military</dd>
+          <dt>Today</dt><dd>Cultural center & gallery</dd>
+        </dl>
+      </div>
+      <div class="col-art stagger">
+        <svg viewBox="0 0 600 500" aria-hidden="true">
+          <path d="M0 500 L0 360 Q150 340 300 350 Q450 360 600 340 L600 500 Z" fill="#7c4a2a"/>
+          <path d="M0 500 L0 400 Q150 380 300 390 Q450 400 600 380 L600 500 Z" fill="#92400e"/>
+          <g class="parallax">
+            <rect x="120" y="200" width="360" height="160" fill="#fde68a" stroke="#7c2d12" stroke-width="3"/>
+            <g fill="#fde68a" stroke="#7c2d12" stroke-width="3">
+              <rect x="120" y="180" width="30" height="30"/>
+              <rect x="170" y="180" width="30" height="30"/>
+              <rect x="220" y="180" width="30" height="30"/>
+              <rect x="270" y="180" width="30" height="30"/>
+              <rect x="320" y="180" width="30" height="30"/>
+              <rect x="370" y="180" width="30" height="30"/>
+              <rect x="420" y="180" width="30" height="30"/>
+              <rect x="450" y="180" width="30" height="30"/>
+            </g>
+            <rect x="100" y="140" width="50" height="220" fill="#fbbf24" stroke="#7c2d12" stroke-width="3"/>
+            <rect x="450" y="140" width="50" height="220" fill="#fbbf24" stroke="#7c2d12" stroke-width="3"/>
+            <g fill="#fbbf24" stroke="#7c2d12" stroke-width="3">
+              <rect x="100" y="120" width="14" height="20"/>
+              <rect x="118" y="120" width="14" height="20"/>
+              <rect x="136" y="120" width="14" height="20"/>
+              <rect x="450" y="120" width="14" height="20"/>
+              <rect x="468" y="120" width="14" height="20"/>
+              <rect x="486" y="120" width="14" height="20"/>
+            </g>
+            <path d="M270 360 L270 280 Q270 250 300 250 Q330 250 330 280 L330 360 Z" fill="#5b3a2c" stroke="#3f2d1f" stroke-width="3"/>
+            <line x1="300" y1="250" x2="300" y2="360" stroke="#3f2d1f" stroke-width="2"/>
+            <g fill="#0e7490" stroke="#7c2d12" stroke-width="2">
+              <rect x="170" y="240" width="22" height="40" rx="11"/>
+              <rect x="220" y="240" width="22" height="40" rx="11"/>
+              <rect x="358" y="240" width="22" height="40" rx="11"/>
+              <rect x="408" y="240" width="22" height="40" rx="11"/>
+              <rect x="115" y="200" width="20" height="30" rx="10"/>
+              <rect x="465" y="200" width="20" height="30" rx="10"/>
+            </g>
+            <line x1="125" y1="60" x2="125" y2="120" stroke="#3f2d1f" stroke-width="3"/>
+            <polygon points="125,60 175,70 125,80" fill="#0e7490"/>
+            <line x1="475" y1="60" x2="475" y2="120" stroke="#3f2d1f" stroke-width="3"/>
+            <polygon points="475,60 525,70 475,80" fill="#f97316"/>
+          </g>
+          <g class="parallax p2" fill="#1f2937">
+            <rect x="180" y="370" width="40" height="14" rx="3"/>
+            <circle cx="184" cy="384" r="6"/>
+            <circle cx="216" cy="384" r="6"/>
+            <rect x="380" y="370" width="40" height="14" rx="3"/>
+            <circle cx="384" cy="384" r="6"/>
+            <circle cx="416" cy="384" r="6"/>
+          </g>
+          <g stroke="#0c1f2c" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M60 80 Q70 70 80 80 Q90 70 100 80"/>
+            <path d="M520 100 Q530 90 540 100 Q550 90 560 100"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide s8" data-theme="dark" aria-label="Sunset at the Beach">
+    <div class="grid">
+      <div class="center stagger">
+        <span class="num">08</span>
+        <span class="eyebrow" style="color:var(--cream)">Sunday · 5:48 PM</span>
+        <h2>And we watched<br/>the <em>sunset</em>.</h2>
+        <p>Before heading home, we sat on the sand one more time. The sky turned orange, then pink, then deep purple — and the whole weekend seemed to settle into one perfect moment.</p>
+      </div>
+      <div class="footline stagger">
+        <span>Golden hour · 17:48</span>
+        <span>End of day two</span>
+      </div>
+    </div>
+    <svg class="horizon descend" viewBox="0 0 1440 320" preserveAspectRatio="xMidYEnd slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="sunsetSun" cx="50%" cy="60%" r="50%">
+          <stop offset="0%" stop-color="#fef3c7"/>
+          <stop offset="40%" stop-color="#fbbf24"/>
+          <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="720" cy="180" r="180" fill="url(#sunsetSun)"/>
+      <circle cx="720" cy="180" r="90" fill="#fbbf24"/>
+    </svg>
+    <svg class="silhouette" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 200 L0 160 Q200 140 400 150 Q600 160 800 140 Q1000 120 1200 140 Q1320 150 1440 130 L1440 200 Z" fill="#1e1b4b"/>
+      <g fill="#0c1f2c">
+        <rect x="200" y="80" width="6" height="80"/>
+        <path d="M203 80 Q170 70 150 60 Q190 78 200 88 Z"/>
+        <path d="M203 80 Q236 70 256 60 Q216 78 206 88 Z"/>
+        <path d="M203 80 Q190 50 175 40 Q200 65 203 78 Z"/>
+        <path d="M203 80 Q216 50 231 40 Q206 65 203 78 Z"/>
+        <rect x="1240" y="60" width="6" height="100"/>
+        <path d="M1243 60 Q1210 50 1190 40 Q1230 58 1240 68 Z"/>
+        <path d="M1243 60 Q1276 50 1296 40 Q1256 58 1246 68 Z"/>
+        <path d="M1243 60 Q1230 30 1215 20 Q1240 45 1243 58 Z"/>
+        <path d="M1243 60 Q1256 30 1271 20 Q1246 45 1243 58 Z"/>
+      </g>
     </svg>
   </section>
 
-  <!-- 7 castle -->
-  <section class="slide s7" data-slide="7">
-    <div class="stage">
-      <div class="copy">
-        <div class="num">07</div>
-        <h2>Castle of <i>San Antonio de Salgar.</i></h2>
-        <p class="quote">"After that, I'm gonna visit the Castle of San Antonio de Salgar. I'm gonna explore the art exhibitions and learn about local history."</p>
-      </div>
-      <div class="castle-wrap">
-        <svg viewBox="0 0 600 600" fill="none">
-          <defs>
-            <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#e7e5e4"/>
-              <stop offset="1" stop-color="#a8a29e"/>
-            </linearGradient>
-          </defs>
-          <!-- ground -->
-          <ellipse cx="300" cy="540" rx="280" ry="20" fill="rgba(0,0,0,.2)"/>
-          <!-- main wall -->
-          <rect x="120" y="280" width="360" height="240" fill="url(#stone)"/>
-          <!-- battlements -->
-          <g fill="url(#stone)">
-            <rect x="120" y="250" width="40" height="40"/>
-            <rect x="180" y="250" width="40" height="40"/>
-            <rect x="240" y="250" width="40" height="40"/>
-            <rect x="300" y="250" width="40" height="40"/>
-            <rect x="360" y="250" width="40" height="40"/>
-            <rect x="420" y="250" width="40" height="40"/>
-          </g>
-          <!-- towers -->
-          <rect x="100" y="200" width="60" height="320" fill="#d6d3d1"/>
-          <rect x="440" y="200" width="60" height="320" fill="#d6d3d1"/>
-          <g fill="#d6d3d1">
-            <rect x="95" y="180" width="20" height="20"/>
-            <rect x="125" y="180" width="20" height="20"/>
-            <rect x="445" y="180" width="20" height="20"/>
-            <rect x="475" y="180" width="20" height="20"/>
-          </g>
-          <!-- door -->
-          <path d="M260 520 L260 400 Q260 360 300 360 Q340 360 340 400 L340 520 Z" fill="#451a03"/>
-          <path d="M270 520 L270 405 Q270 370 300 370 Q330 370 330 405 L330 520 Z" fill="#78350f"/>
-          <!-- windows -->
-          <rect x="115" y="320" width="30" height="40" rx="4" fill="#1c1917"/>
-          <rect x="455" y="320" width="30" height="40" rx="4" fill="#1c1917"/>
-          <!-- flag -->
-          <line x1="300" y1="180" x2="300" y2="240" stroke="#1c1917" stroke-width="3"/>
-          <path d="M300 180 L340 190 L300 200 Z" fill="#dc2626"/>
-        </svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8 sunset -->
-  <section class="slide s8" data-slide="8">
-    <div class="descsun"></div>
-    <div class="stage">
-      <div></div>
-      <div class="copy">
-        <div class="num">08</div>
-        <h2>And then,<br><b>the sunset.</b></h2>
-        <p class="quote">"Finally, I'm gonna watch the sunset at the beach."</p>
-      </div>
-    </div>
-    <div class="horizon">
-      <svg viewBox="0 0 1200 200" preserveAspectRatio="none" style="width:100%;height:100%">
-        <path d="M0 100 Q300 70 600 100 T1200 100 V200 H0 Z" fill="rgba(0,0,0,.4)"/>
-        <path d="M0 130 Q300 110 600 130 T1200 130 V200 H0 Z" fill="rgba(0,0,0,.6)"/>
-      </svg>
-    </div>
-  </section>
-
-  <!-- 9 thanks -->
-  <section class="slide s9" data-slide="9">
-    <div class="stage">
-      <div class="copy">
-        <div class="eyebrow">Puerto Colombia · 48 Hours</div>
-        <h2>Thank<i>you.</i></h2>
-        <div class="ico">
-          <span>☀️</span><span>📸</span><span>🍳</span><span>🌊</span><span>🌃</span><span>⛰️</span><span>🏰</span><span>🌅</span>
+  <section class="slide s9" data-theme="light" aria-label="Thank you">
+    <div class="grid">
+      <div class="top stagger">
+        <div>
+          <span class="eyebrow">End · Vol. 01</span>
+        </div>
+        <div class="pill-row">
+          <span class="pill">📍 Puerto Colombia</span>
+          <span class="pill">🗓️ January 2026</span>
         </div>
       </div>
+      <div class="center stagger">
+        <h2>Thank&nbsp;<em>you</em>.</h2>
+        <p style="font-family:'Fraunces',serif;font-style:italic;font-weight:400;font-size:clamp(20px,2.2vw,28px);max-width:42ch;color:var(--ink-soft)">That was my weekend. I hope I made you want to visit Puerto Colombia someday.</p>
+        <div class="sig">
+          <span>Sebastián Ordóñez</span>
+        </div>
+      </div>
+      <div class="icons stagger">
+        <div class="item"><span class="icon">🏛️</span><span class="label">Pier</span></div>
+        <div class="item"><span class="icon">🥚</span><span class="label">Breakfast</span></div>
+        <div class="item"><span class="icon">🌊</span><span class="label">Pradomar</span></div>
+        <div class="item"><span class="icon">✨</span><span class="label">Plaza</span></div>
+        <div class="item"><span class="icon">⛰️</span><span class="label">Cupino</span></div>
+        <div class="item"><span class="icon">🏰</span><span class="label">Castle</span></div>
+        <div class="item"><span class="icon">🌅</span><span class="label">Sunset</span></div>
+      </div>
     </div>
   </section>
 
-</main>
+</div>
 
-<button class="arrow prev" id="prev" aria-label="Previous slide">‹</button>
-<button class="arrow next" id="next" aria-label="Next slide">›</button>
+<div class="hud" aria-hidden="false">
+  <div class="bar top">
+    <div class="brand"><span class="dot"></span><span>Puerto Colombia · 48h</span></div>
+    <div class="counter"><span id="cur">01</span><span class="total"> / 09</span></div>
+  </div>
+  <div class="bar bot">
+    <div class="dots" id="dots"></div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous slide" title="Previous (←)">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button id="next" aria-label="Next slide" title="Next (→)">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  </div>
+</div>
 
-<nav class="nav" id="dots" aria-label="Slide navigation"></nav>
-
-<div class="hint">← → · click to navigate</div>
+<div aria-live="polite" aria-atomic="true" style="position:absolute;left:-9999px" id="live"></div>
 
 <script>
-(()=>{
-  const slides=[...document.querySelectorAll('.slide')];
-  const total=slides.length;
-  const dotsEl=document.getElementById('dots');
-  const prevBtn=document.getElementById('prev');
-  const nextBtn=document.getElementById('next');
-  const cur=document.getElementById('cur');
-  let idx=0;
+(function(){
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const cur = document.getElementById('cur');
+  const live = document.getElementById('live');
+  const body = document.body;
+  let idx = 0;
 
-  // build dots
-  slides.forEach((_,i)=>{
-    const b=document.createElement('button');
-    b.className='dot'+(i===0?' active':'');
-    b.setAttribute('aria-label','Go to slide '+(i+1));
-    b.addEventListener('click',()=>go(i));
+  slides.forEach((s,i)=>{
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Go to slide '+(i+1));
+    b.addEventListener('click',(e)=>{e.stopPropagation();go(i);});
     dotsEl.appendChild(b);
   });
-  const dots=[...dotsEl.children];
+  const dots = dotsEl.querySelectorAll('button');
+  dots[0].classList.add('on');
+
+  function pad(n){ return String(n).padStart(2,'0'); }
 
   function go(n){
-    n=Math.max(0,Math.min(total-1,n));
-    if(n===idx)return;
+    n = (n+slides.length)%slides.length;
+    if(n===idx) return;
     slides[idx].classList.remove('active');
-    slides[idx].classList.add('exit');
-    setTimeout(()=>slides[idx].classList.remove('exit'),700);
-    dots[idx].classList.remove('active');
-    idx=n;
+    slides[idx].classList.add('prev');
+    const old = idx;
+    setTimeout(()=>slides[old].classList.remove('prev'),700);
+    idx = n;
     slides[idx].classList.add('active');
-    dots[idx].classList.add('active');
-    cur.textContent=String(idx+1).padStart(2,'0');
-    prevBtn.disabled=idx===0;
-    nextBtn.disabled=idx===total-1;
+    dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+    cur.textContent = pad(idx+1);
+    const theme = slides[idx].getAttribute('data-theme') || 'light';
+    body.classList.remove('theme-light','theme-dark');
+    body.classList.add('theme-'+theme);
+    live.textContent = 'Slide '+(idx+1)+' of '+slides.length;
   }
-  const next=()=>go(idx+1);
-  const prev=()=>go(idx-1);
 
-  prevBtn.addEventListener('click',prev);
-  nextBtn.addEventListener('click',next);
-  prevBtn.disabled=true;
+  document.getElementById('prev').addEventListener('click',(e)=>{e.stopPropagation();go(idx-1);});
+  document.getElementById('next').addEventListener('click',(e)=>{e.stopPropagation();go(idx+1);});
 
-  // keyboard
-  window.addEventListener('keydown',e=>{
-    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')next();
-    else if(e.key==='ArrowLeft'||e.key==='PageUp')prev();
-    else if(e.key==='Home')go(0);
-    else if(e.key==='End')go(total-1);
-    else if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){ e.preventDefault(); go(idx+1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(idx-1); }
+    else if(e.key==='Home'){ go(0); }
+    else if(e.key==='End'){ go(slides.length-1); }
+    else if(/^[1-9]$/.test(e.key)){ go(parseInt(e.key,10)-1); }
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement)document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
   });
 
-  // touch swipe
-  let tx=0;
-  document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  let tx=0,ty=0;
+  document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
   document.addEventListener('touchend',e=>{
-    const dx=e.changedTouches[0].clientX-tx;
-    if(Math.abs(dx)>50){dx<0?next():prev();}
-  });
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ go(idx + (dx<0?1:-1)); }
+  },{passive:true});
 
-  // click anywhere (excl buttons)
   document.addEventListener('click',e=>{
-    if(e.target.closest('button')||e.target.closest('nav'))return;
-    const x=e.clientX,w=window.innerWidth;
-    if(x>w*.6)next();else if(x<w*.4)prev();
+    if(e.target.closest('.hud')||e.target.closest('button')||e.target.closest('a')) return;
+    const x = e.clientX/window.innerWidth;
+    if(x<.25) go(idx-1);
+    else if(x>.75) go(idx+1);
   });
 
-  // build twinkling stars/lanterns on slide 5
-  const lights=document.getElementById('lights5');
-  for(let i=0;i<60;i++){
-    const s=document.createElement('div');
-    s.className='star';
-    s.style.left=Math.random()*100+'%';
-    s.style.top=Math.random()*70+'%';
-    s.style.animationDelay=(Math.random()*3)+'s';
-    s.style.animationDuration=(2+Math.random()*3)+'s';
-    lights.appendChild(s);
-  }
-  for(let i=0;i<8;i++){
-    const l=document.createElement('div');
-    l.className='lantern';
-    l.style.left=(10+Math.random()*80)+'%';
-    l.style.top=(5+Math.random()*40)+'%';
-    l.style.animationDelay=(Math.random()*4)+'s';
-    lights.appendChild(l);
+  const starHost = document.querySelector('.s5 .stars');
+  if(starHost){
+    for(let i=0;i<60;i++){
+      const s = document.createElement('span');
+      s.style.left = (Math.random()*100)+'%';
+      s.style.top = (Math.random()*60)+'%';
+      s.style.animationDelay = (Math.random()*3)+'s';
+      s.style.opacity = (.3 + Math.random()*.7).toFixed(2);
+      starHost.appendChild(s);
+    }
   }
 })();
 </script>
